@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { width: 220px; padding: 10px; font-family: sans-serif; background: #333; color: white; }
+    button { 
+      width: 100%; margin-bottom: 8px; padding: 8px; 
+      cursor: pointer; background: #87cf3a; border: none; font-weight: bold; color: #222;
+    }
+    button:hover { background: #6abf28; }
+    
+    .detach { background: #e06c75; color: white; }
+    .detach:hover { background: #d64d58; }
+
+    .copy-btn { background: #4db6ac; color: #222; }
+    .copy-btn:hover { background: #26a69a; }
+    
+    #status { font-size: 12px; text-align: center; color: #aaa; margin-top: 5px; min-height: 15px;}
+  </style>
+</head>
+<body>
+  <button id="btn-snap-1">Snap Preset 1</button>
+  <button id="btn-snap-2">Snap Preset 2</button>
+  <hr style="border: 0; border-top: 1px solid #555;">
+  <button id="btn-detach" class="detach">Detach & Snap 1</button>
+  
+  <hr style="border: 0; border-top: 1px solid #555;">
+  <button id="btn-copy" class="copy-btn">Copy Current Dimensions</button>
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

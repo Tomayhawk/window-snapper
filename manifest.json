@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Window Snapper",
+  "version": "2.0",
+  "description": "Silent window snapping using Native Messaging.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "window_snapper@local"
+    }
+  },
+  "permissions": ["tabs", "nativeMessaging"],
+  "host_permissions": ["*://*.youtube.com/*"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
