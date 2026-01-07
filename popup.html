@@ -9,20 +9,28 @@
     }
     button:hover { background: #6abf28; }
     
+    .secondary { background: #4db6ac; color: #222; }
+    .secondary:hover { background: #26a69a; }
+
     .detach { background: #e06c75; color: white; }
     .detach:hover { background: #d64d58; }
 
-    .copy-btn { background: #4db6ac; color: #222; }
-    .copy-btn:hover { background: #26a69a; }
+    .copy-btn { background: #555; color: #ccc; font-weight: normal; font-size: 11px;}
+    .copy-btn:hover { background: #666; }
     
     #status { font-size: 12px; text-align: center; color: #aaa; margin-top: 5px; min-height: 15px;}
   </style>
 </head>
 <body>
-  <button id="btn-snap-1">Snap Preset 1</button>
-  <button id="btn-snap-2">Snap Preset 2</button>
+  <button id="btn-bot-left">Bottom Left</button>
+
+  <button id="btn-bot-right">Bottom Right</button>
+
+  <button id="btn-native" class="secondary">Native Snap (Right)</button>
+
   <hr style="border: 0; border-top: 1px solid #555;">
-  <button id="btn-detach" class="detach">Detach & Snap 1</button>
+  
+  <button id="btn-detach" class="detach">Detach & Snap Right</button>
   
   <hr style="border: 0; border-top: 1px solid #555;">
   <button id="btn-copy" class="copy-btn">Copy Current Dimensions</button>

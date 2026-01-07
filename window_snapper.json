@@ -3,5 +3,5 @@
   "description": "Bridge for Window Snapper",
   "path": "/home/tomay/Desktop/window-snapper/window_snapper_bridge.py",
   "type": "stdio",
-  "allowed_extensions": [ "window_snapper@local" ]
+  "allowed_extensions": ["window_snapper@local"]
 }

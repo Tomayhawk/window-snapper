@@ -4,9 +4,10 @@ function triggerSnap(preset, detach) {
     .catch(console.error);
 }
 
-document.getElementById('btn-snap-1').addEventListener('click', () => triggerSnap(1, false));
-document.getElementById('btn-snap-2').addEventListener('click', () => triggerSnap(2, false));
-document.getElementById('btn-detach').addEventListener('click', () => triggerSnap(1, true));
+document.getElementById('btn-bot-left').addEventListener('click', () => triggerSnap('bottom-left', false));
+document.getElementById('btn-bot-right').addEventListener('click', () => triggerSnap('bottom-right', false));
+document.getElementById('btn-native').addEventListener('click', () => triggerSnap('native-right', false));
+document.getElementById('btn-detach').addEventListener('click', () => triggerSnap('bottom-right', true));
 
 document.getElementById('btn-copy').addEventListener('click', async () => {
   try {
@@ -18,6 +19,8 @@ document.getElementById('btn-copy').addEventListener('click', async () => {
     status.textContent = "Copied to clipboard!";
     status.style.color = "#87cf3a";
   } catch {
-    document.getElementById('status').textContent = "Failed to copy.";
+    const status = document.getElementById('status');
+    status.textContent = "Failed to copy.";
+    status.style.color = "#e06c75";
   }
 });
