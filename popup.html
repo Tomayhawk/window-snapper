@@ -2,38 +2,53 @@
 <html>
 <head>
   <style>
-    body { width: 220px; padding: 10px; font-family: sans-serif; background: #333; color: white; }
-    button { 
-      width: 100%; margin-bottom: 8px; padding: 8px; 
-      cursor: pointer; background: #87cf3a; border: none; font-weight: bold; color: #222;
+    body { width: 260px; padding: 12px; font-family: sans-serif; background: #282c34; color: #abb2bf; margin: 0; }
+    h3 { margin: 0 0 12px 0; font-size: 14px; color: #e5c07b; text-align: center; }
+
+    .monitor {
+      width: 100%; height: 130px; background: #1e2227; border: 2px solid #5c6370;
+      border-radius: 6px; margin-bottom: 12px; position: relative; overflow: hidden;
     }
-    button:hover { background: #6abf28; }
-    
-    .secondary { background: #4db6ac; color: #222; }
-    .secondary:hover { background: #26a69a; }
+    .window-preview {
+      position: absolute; background: rgba(97, 175, 239, 0.6); border: 1px solid #61afef;
+      border-radius: 2px; transition: all 0.2s ease; display: none; box-sizing: border-box;
+    }
 
-    .detach { background: #e06c75; color: white; }
-    .detach:hover { background: #d64d58; }
+    .button-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 
-    .copy-btn { background: #555; color: #ccc; font-weight: normal; font-size: 11px;}
-    .copy-btn:hover { background: #666; }
-    
-    #status { font-size: 12px; text-align: center; color: #aaa; margin-top: 5px; min-height: 15px;}
+    button {
+      padding: 8px; cursor: pointer; border: none; border-radius: 4px; font-weight: 600;
+      font-size: 12px; transition: background 0.2s; color: #282c34;
+    }
+
+    .preset-btn { background: #61afef; }
+    .preset-btn:hover { background: #528bff; }
+
+    .action-btn { background: #98c379; margin-bottom: 6px; width: 100%; }
+    .action-btn:hover { background: #7cb668; }
+
+    .copy-btn { background: #5c6370; color: #fff; width: 100%; font-weight: normal; }
+    .copy-btn:hover { background: #4b5263; }
+
+    hr { border: 0; border-top: 1px solid #4b5263; margin: 12px 0; }
+    #status { font-size: 11px; text-align: center; margin-top: 6px; min-height: 14px; }
+    .hint { font-size: 10px; color: #5c6370; text-align: center; margin-top: -6px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
-  <button id="btn-bot-left">Bottom Left</button>
+  <h3>Window Snapper</h3>
 
-  <button id="btn-bot-right">Bottom Right</button>
+  <div class="monitor" id="monitor-preview">
+    <div class="window-preview" id="window-preview"></div>
+  </div>
 
-  <button id="btn-native" class="secondary">Native Snap (Right)</button>
+  <div class="button-grid" id="preset-container"></div>
+  <div class="hint">Right-click a preset to delete it</div>
 
-  <hr style="border: 0; border-top: 1px solid #555;">
-  
-  <button id="btn-detach" class="detach">Detach & Snap Right</button>
-  
-  <hr style="border: 0; border-top: 1px solid #555;">
-  <button id="btn-copy" class="copy-btn">Copy Current Dimensions</button>
+  <hr>
+
+  <button id="btn-add" class="action-btn">Save Current Window as Preset</button>
+  <button id="btn-copy" class="copy-btn">Copy Dimensions to Clipboard</button>
   <div id="status"></div>
 
   <script src="popup.js"></script>

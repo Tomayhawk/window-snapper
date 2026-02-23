@@ -1,25 +1,18 @@
-const PRESETS = {
-  'bottom-left':  { left: 0, top: 496, width: 1199, height: 1400 },
-  'bottom-right': { left: 1361, top: 496, width: 1199, height: 1400 },
-  'native-right': { left: 0, top: 0, width: 0, height: 0 } 
+const DEFAULT_PRESETS = {
+  'Bottom Left':  { left: 0, top: 496, width: 1199, height: 1400 },
+  'Bottom Right': { left: 1361, top: 496, width: 1199, height: 1400 },
+  'Right Half':   { left: 1280, top: 0, width: 1280, height: 1440 }, 
+  'Detach Right': { left: 1361, top: 496, width: 1199, height: 1400, detach: true }
 };
 
-const port = browser.runtime.connectNative("window_snapper_bridge");
+browser.runtime.onInstalled.addListener(async () => {
+  const { presets } = await browser.storage.local.get('presets');
+  if (!presets) await browser.storage.local.set({ presets: DEFAULT_PRESETS });
+});
 
-function handleCommand(tabId, url) {
-  if (!url || !url.startsWith('http://cmd/')) return;
-
-  const command = new URL(url).pathname.substring(1);
-  browser.tabs.remove(tabId).catch(() => {});
-
-  const actions = {
-    'snap-bottom-left': () => executeSnap('bottom-left', false),
-    'snap-bottom-right': () => executeSnap('bottom-right', false),
-    'snap-native': () => executeNativeSnap('right'),
-    'detach-snap-right': () => executeSnap('bottom-right', true)
-  };
-
-  actions[command]?.();
+async function getPresets() {
+  const { presets } = await browser.storage.local.get('presets');
+  return presets || DEFAULT_PRESETS;
 }
 
 browser.tabs.onCreated.addListener((tab) => {
@@ -31,27 +24,22 @@ browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   handleCommand(tabId, urlToCheck);
 });
 
-browser.runtime.onMessage.addListener(({ action, preset, detach }) => {
-  if (action === 'snap') {
-    preset === 'native-right' ? executeNativeSnap('right') : executeSnap(preset, detach);
-  }
-});
+async function handleCommand(tabId, url) {
+  if (!url || !url.startsWith('http://cmd/')) return;
+  const command = new URL(url).pathname.substring(1).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  browser.tabs.remove(tabId).catch(() => {});
 
-async function executeNativeSnap(direction) {
-  const tabs = await browser.tabs.query({ url: "*://*.youtube.com/*" });
-  const targetTab = tabs.find(t => t.audible) || tabs.find(t => t.active) || tabs[0];
-  if (!targetTab) return;
+  const presets = await getPresets();
+  const presetKey = Object.keys(presets).find(k => k.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() === command);
 
-  await browser.windows.update(targetTab.windowId, { focused: true });
-  await browser.tabs.update(targetTab.id, { active: true });
-
-  port.postMessage({ action: 'native_snap', direction });
+  if (presetKey) executeSnap(presets[presetKey]);
 }
 
-async function executeSnap(presetKey, shouldDetach) {
-  const coords = PRESETS[presetKey];
-  if (!coords) return;
+browser.runtime.onMessage.addListener((message) => {
+  if (message.action === 'snap') executeSnap(message.presetConfig);
+});
 
+async function executeSnap(config) {
   try {
     const tabs = await browser.tabs.query({ url: "*://*.youtube.com/*" });
     const validTabs = tabs.filter(tab => !tab.url.includes("/shorts/"));
@@ -61,7 +49,7 @@ async function executeSnap(presetKey, shouldDetach) {
     let targetTab = validTabs.find(tab => tab.audible) || validTabs.find(tab => tab.windowId === lastWin.id) || validTabs[0];
     let finalWindowId = targetTab.windowId;
 
-    if (shouldDetach) {
+    if (config.detach) {
       const currentWin = await browser.windows.get(targetTab.windowId, { populate: true });
       if (currentWin.tabs.length > 1) {
         const newWin = await browser.windows.create({ tabId: targetTab.id });
@@ -69,10 +57,17 @@ async function executeSnap(presetKey, shouldDetach) {
       }
     }
 
-    await browser.windows.update(finalWindowId, { focused: true });
+    // state: "normal" forces the OS to release snapped/fullscreen constraints before moving
+    await browser.windows.update(finalWindowId, {
+      focused: true,
+      state: "normal", 
+      left: config.left,
+      top: config.top,
+      width: config.width,
+      height: config.height
+    });
+    
     await browser.tabs.update(targetTab.id, { active: true });
-
-    port.postMessage({ action: 'force_move', coords });
   } catch (error) {
     console.error("Snap Error:", error);
   }
